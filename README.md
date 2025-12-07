@@ -16,13 +16,43 @@
 
 #### 安装教程
 
-环境要求：
-
-1.  xxxx
-2.  xxxx
-3.  xxxx
+1. 运行环境要求：
 
 GPU
+
+16GB 显卡以上
+
+2. 下载仓库
+
+```
+git clone https://gitee.com/hallo128/finetune-peft.git
+cd ./finetune-peft/
+```
+
+3. 安装环境依赖：
+
+
+
+pip list | grep transformers  # 查看版本
+
+```
+pip install -r requirements.txt
+```
+
+4. 代码调用
+
+```shell
+cd ./py_code/
+
+# 1.本地调用Qwen1.5-1.8B-Chat
+python 0_qwen_infer.py 
+
+# 2.微调lora
+python 1_finetune_qwen_lora.py
+# 训练好的数据会保存到这个目录下：Qwen1.5-1.8B-Chat-LoRA
+
+
+```
 
 
 
@@ -44,6 +74,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # 从魔搭社区拉取模型
 from modelscope import AutoModelForCausalLM, AutoTokenizer
 ```
+
+模型下载默认地址：（大概3-4分钟）
+
+> /root/.cache/modelscope/hub/models/Qwen/Qwen1.5-1.8B-Chat
+
+![model_cache](./readme_img/model_cache.png)
 
 ##### 2）模型名
 
@@ -118,7 +154,7 @@ tokenizer.decode(): 将模型生成的数字序列（token IDs）转换回文本
 
 **answer** 包含完整的 context + 生成的回答。
 
-
+![infer1](./readme_img/infer1.png)
 
 #### 1. lora微调训练 & 量化
 

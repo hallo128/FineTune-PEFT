@@ -304,13 +304,8 @@ model = AutoModelForCausalLM.from_pretrained(
     quantization_config=quantization_config,
     
     device_map="auto",
-    torch_dtype=torch.float16
+    dtype=torch.float16
 )
-
-
-# 将模型移到指定的设备上（CPU 或 GPU）
-# 模型和数据必须在同一个设备上才能进行计算
-model = model.to(device)
 
 # ============================================================================
 # 内存优化配置
@@ -442,7 +437,7 @@ model = get_peft_model(model, peft_config)
 #   tokenizer: 分词器，用于文本转换
 #   device: 计算设备，数据会被移到这个设备上
 # ============================================================================
-train_dataset = CustomDataset("data/cpmi.json", tokenizer, device)
+train_dataset = CustomDataset("../data/cpmi.json", tokenizer, device)
 
 # ============================================================================
 # 第五部分：训练配置
@@ -464,7 +459,7 @@ training_args = TrainingArguments(
     num_train_epochs=50,  # 训练的总轮数
     per_device_train_batch_size=4,  # 每个设备上的训练批次大小
     gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前累积多少步
-    evaluation_strategy="no",  # 评估策略，这里设置为不评估
+    eval_strategy="no",  # 评估策略，这里设置为不评估      transformers版本
     save_strategy="epoch",  # 保存策略，每个 epoch 保存一次模型
     learning_rate=5e-5,  # 学习率
     fp16=True,  # 启用 16 位浮点数训练，提高训练速度并减少显存使用
@@ -492,7 +487,7 @@ class CustomTrainer(Trainer):
     #   如果 return_outputs=True: 返回 (loss, outputs)
     #   如果 return_outputs=False: 只返回 loss
     # ------------------------------------------------------------------------
-    def compute_loss(self, model, inputs, return_outputs=False):
+    def compute_loss(self, model, inputs, return_outputs=False,  **kwargs):
         # --------------------------------------------------------------------
         # 步骤1：从输入中取出标签（labels）
         # --------------------------------------------------------------------
