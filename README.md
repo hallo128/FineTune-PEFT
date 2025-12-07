@@ -368,7 +368,7 @@ gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前�
 
 lora模型进行注入基模型（量化与否都可以）
 
-![lora微调后的效果](/Users/wt/Desktop/Git2/finetune-peft/readme_img/lora微调后的效果.png)
+![lora微调后的效果](./readme_img/lora微调后的效果.png)
 
 #### 3. 量化
 
