@@ -2,6 +2,9 @@
 # from transformers import AutoModelForCausalLM, AutoTokenizer
 from modelscope import AutoModelForCausalLM, AutoTokenizer
 
+# 适配昇腾NPU场景
+#import torch_npu
+
 # ============================================================================
 # 1.指定模型
 MODEL = 'Qwen/Qwen1.5-1.8B-Chat' # 官方模型地址
