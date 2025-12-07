@@ -204,9 +204,9 @@ tokenizer = AutoTokenizer.from_pretrained(MODEL, trust_remote_code=True)
 # ============================================================================
 # 不使用量化（法一）
 # ============================================================================
-model = AutoModelForCausalLM.from_pretrained(MODEL, trust_remote_code=True)
+# model = AutoModelForCausalLM.from_pretrained(MODEL, trust_remote_code=True)
 
-'''
+
 # ============================================================================
 # 使用 BitsAndBytesConfig 进行量化配置（法二）
 # ============================================================================
@@ -307,7 +307,6 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto",
     dtype=torch.float16
 )
-'''
 
 # ============================================================================
 # 内存优化配置
@@ -474,8 +473,8 @@ training_args = TrainingArguments(
     #   - 实际有效 batch size = per_device_train_batch_size * num_gpus * gradient_accumulation_steps
     #   - 当前设置：有效 batch size = 4 * 1 * 8 = 32
     # ------------------------------------------------------------------------
-    #per_device_train_batch_size=16,     # 使用了量化就可以稍微大一点
-    per_device_train_batch_size=8,      # 不使用量化
+    per_device_train_batch_size=16,     # 使用了量化就可以稍微大一点
+    #per_device_train_batch_size=8,      # 不使用量化
     
     # ------------------------------------------------------------------------
     # gradient_accumulation_steps: 梯度累积步数
@@ -511,8 +510,8 @@ training_args = TrainingArguments(
     #   - 通常设为 2 的幂次（2, 4, 8, 16, 32）便于计算
     #   - 有效 batch size 影响学习率的选择（通常需要相应调整）
     # ------------------------------------------------------------------------
-    #gradient_accumulation_steps=2,
-    gradient_accumulation_steps=4,  # 不使用量化
+    gradient_accumulation_steps=2,
+    #gradient_accumulation_steps=4,  # 不使用量化
 
     eval_strategy="no",  # 评估策略，这里设置为不评估      transformers版本
     save_strategy="epoch",  # 保存策略，每个 epoch 保存一次模型
