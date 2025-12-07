@@ -29,15 +29,22 @@ git clone https://gitee.com/hallo128/finetune-peft.git
 cd ./finetune-peft/
 ```
 
-3. 安装环境依赖：
-
-
-
-pip list | grep transformers  # 查看版本
+3. 安装环境依赖
 
 ```
 pip install -r requirements.txt
 ```
+
+python库及版本
+
+| 库           | 版本         |
+| ------------ | ------------ |
+| transformers | 4.57.3       |
+| torch        | 2.8.0+cu128  |
+| torchvision  | 0.23.0+cu128 |
+| peft         | 0.18.0       |
+| modelscope   | 1.32.0       |
+| bitsandbytes | 0.48.2       |
 
 4. 代码调用
 
@@ -357,13 +364,17 @@ gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前�
 - 将lora模型**注入**基模型中
 - 正常进行**模型推理**
 
+##### 2）注意事项
 
+lora模型进行注入基模型（量化与否都可以）
 
-
+![lora微调后的效果](/Users/wt/Desktop/Git2/finetune-peft/readme_img/lora微调后的效果.png)
 
 #### 3. 量化
 
-什么是量化？其实很简单，量化是用较低的数值精度（如 int8、int4）去表示原本的浮点数（float32），从而减小模型体积。
+##### 1）什么是量化？
+
+量化是用较低的数值精度（如 int8、int4）去表示原本的浮点数（float32），从而减小模型体积。
 
 量化可以在**模型训练完成后**进行（Post-training Quantization，PTQ），也可以在**训练过程中**同步进行（Quantization-aware training，QAT）。
 
@@ -371,11 +382,7 @@ gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前�
 
 bitsandbytes 是一个优化库，主要用于加速和优化大规模机器学习模型的训练和推理，在资源受限的环境下进行深度学习任务。 bitsandbytes 支持多种低精度格式（如 int8、int4），以显著减少模型的内存占用和计算需求。
 
-
-
-
-
-
+##### 2）QLoRA
 
 **QLoRA**（Quantized Low-Rank Adaptation）是在LoRA基础上结合**4位量化技术**的高效微调方法，通过将预训练模型权重量化为低精度格式（如4-bit NF4），在大幅降低显存占用的同时保持与16位微调相当的性能。其核心价值在于让普通GPU（如消费级显卡）也能微调超大模型（如65B参数模型），是资源受限场景下大模型定制化的关键技术。
 
@@ -386,8 +393,6 @@ bitsandbytes 是一个优化库，主要用于加速和优化大规模机器学�
 ![qlora1](./readme_img/qlora1.png)
 
 其中 r≪min⁡(d,k)（通常 r=8∼32），参数量仅为全量微调的0.1%~1%。
-
-
 
 ```
 # ============================================================================
@@ -425,8 +430,6 @@ bitsandbytes 是一个优化库，主要用于加速和优化大规模机器学�
 
 
 
-
-
 #### 参与贡献
 
 1.  Fork 本仓库
@@ -435,7 +438,9 @@ bitsandbytes 是一个优化库，主要用于加速和优化大规模机器学�
 4.  新建 Pull Request
 
 
-#### 特技
+
+
+#### 额外说明
 
 1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
 2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
