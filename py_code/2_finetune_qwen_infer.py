@@ -41,6 +41,8 @@ base_model = AutoModelForCausalLM.from_pretrained(
 
 # 3. 注入适配器参数（核心步骤）
 peft_model = PeftModel.from_pretrained(base_model, MODEL_LoRA)
+# 模型设为评估状态【推理】
+peft_model.eval()
 
 # 4. 推理（与普通模型调用方式一致）
 inputs = tokenizer("有没有能够滋养肝肾、清热明目的中药。", return_tensors="pt").to("cuda")

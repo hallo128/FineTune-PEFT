@@ -18,9 +18,9 @@
 
 1. 运行环境要求：
 
-GPU
-
-16GB 显卡以上
+CPU ：16 核心
+内存：120 GB
+GPU ：NVIDIA GeForce RTX 4090, 1
 
 2. 下载仓库
 
@@ -307,6 +307,8 @@ Qwen1.5-1.8B-Chat-LoRA/
 
 尽可能多的利用到GPU资源
 
+当**先使用量化**再进行微调的时候：
+
 ```python
 per_device_train_batch_size=16,  # 每个设备上的训练批次大小
 gradient_accumulation_steps=2,  # 梯度累积步数，在进行反向传播前累积多少步
@@ -327,7 +329,20 @@ gradient_accumulation_steps=2,  # 梯度累积步数，在进行反向传播前�
 
 ![GPU](/Users/wt/Desktop/Git2/finetune-peft/readme_img/GPU2.png)
 
+当**不使用量化**进行微调的时候：
 
+```python
+per_device_train_batch_size=4,  # 每个设备上的训练批次大小
+gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前累积多少步
+```
+
+| per_device_train_batch_size | gradient_accumulation_steps | GPU使用率                                                 | 显存使用大小 |
+| --------------------------- | --------------------------- | --------------------------------------------------------- | ------------ |
+| 4                           | 8                           | 80%-100%                                                  | 12G          |
+| 8                           | 4                           | 90%-100%                                                  | 17G          |
+| 16                          | 2                           | 运行报错：torch.OutOfMemoryError 提示的 CUDA 内存不足问题 |              |
+
+![GPU3](/Users/wt/Desktop/Git2/finetune-peft/readme_img/GPU3.png)
 
 
 
