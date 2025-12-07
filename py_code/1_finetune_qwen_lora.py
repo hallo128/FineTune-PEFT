@@ -456,11 +456,63 @@ from transformers import TrainingArguments, Trainer
 # ============================================================================
 training_args = TrainingArguments(
     output_dir='./results',  # 训练结果保存的目录
-    num_train_epochs=50,  # 训练的总轮数
-    per_device_train_batch_size=4,  # 每个设备上的训练批次大小
-    gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前累积多少步
+    num_train_epochs=5,  # 训练的总轮数
+    
+    # ------------------------------------------------------------------------
+    # per_device_train_batch_size: 每个设备上的训练批次大小
+    # ------------------------------------------------------------------------
+    # 选择建议：
+    #   - 显存充足（>16GB）：可以设为 8 或 16
+    #   - 显存有限（8-16GB）：设为 4 或 8（当前设置）
+    #   - 显存很小（<8GB）：设为 1 或 2
+    #   - 如果显存不足，可以减小 batch_size，同时增加 gradient_accumulation_steps
+    # 
+    # 注意：
+    #   - batch_size 和 gradient_accumulation_steps 配合使用
+    #   - 实际有效 batch size = per_device_train_batch_size * num_gpus * gradient_accumulation_steps
+    #   - 当前设置：有效 batch size = 4 * 1 * 8 = 32
+    # ------------------------------------------------------------------------
+    per_device_train_batch_size=16,
+    
+    # ------------------------------------------------------------------------
+    # gradient_accumulation_steps: 梯度累积步数
+    # ------------------------------------------------------------------------
+    # 梯度累积（Gradient Accumulation）是什么？
+    #   - 一种"模拟"更大 batch size 的技术
+    #   - 在显存不足时，可以用小 batch size 达到大 batch size 的效果
+    #   - 原理：累积多个小 batch 的梯度，然后一次性更新模型参数
+    # 
+    # 计算示例：
+    #   假设数据集有 1000 条数据：
+    #   - batch_size=4, gradient_accumulation_steps=8
+    #   - 每个小 batch 处理 4 条数据
+    #   - 需要 1000/4 = 250 个小 batch
+    #   - 每 8 个小 batch 更新一次参数
+    #   - 总共更新 250/8 = 31.25 ≈ 31 次参数
+    #   - 有效 batch size = 4 * 8 = 32
+    #   - 每个 epoch 的更新次数 = 1000/32 = 31.25 ≈ 31 次
+    # 
+    # 选择建议：
+    #   - 显存充足：可以不用梯度累积（gradient_accumulation_steps=1）
+    #   - 显存有限：使用梯度累积（如 4、8、16）
+    #   - 显存很小：使用更大的梯度累积步数（如 16、32）
+    # 
+    # 常见配置：
+    #   - 小显存（<8GB）：batch_size=2, steps=16（有效 batch=32）
+    #   - 中等显存（8-16GB）：batch_size=4, steps=8（有效 batch=32，当前设置）
+    #   - 大显存（>16GB）：batch_size=8, steps=4（有效 batch=32）
+    #   - 超大显存（>24GB）：batch_size=16, steps=2（有效 batch=32）
+    # 
+    # 注意：
+    #   - gradient_accumulation_steps 必须是整数
+    #   - 通常设为 2 的幂次（2, 4, 8, 16, 32）便于计算
+    #   - 有效 batch size 影响学习率的选择（通常需要相应调整）
+    # ------------------------------------------------------------------------
+    gradient_accumulation_steps=2,
     eval_strategy="no",  # 评估策略，这里设置为不评估      transformers版本
     save_strategy="epoch",  # 保存策略，每个 epoch 保存一次模型
+    save_total_limit=5,  # 最多保留5个检查点
+    
     learning_rate=5e-5,  # 学习率
     fp16=True,  # 启用 16 位浮点数训练，提高训练速度并减少显存使用
     logging_dir='./logs',  # 日志保存目录

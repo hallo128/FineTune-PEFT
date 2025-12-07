@@ -269,13 +269,15 @@ Transformer 模型中的关键模块：
 
 3）Lora模型训练结束，保存文件
 
-LoRA微调后的模型会生成 adapter_config.json 和 adapter_model.bin，仅包含低秩矩阵及缩放系数等增量参数。
+LoRA微调后的模型会生成 adapter_config.json 和 adapter_model.safetensors，仅包含低秩矩阵及缩放系数等增量参数。
+
+![目录](/Users/wt/Desktop/Git2/finetune-peft/readme_img/目录.png)
 
 保存的文件结构：
 
 Qwen1.5-1.8B-Chat-LoRA/
 
-├── adapter_model.bin          # LoRA 权重（主要文件）
+├── adapter_model.safetensors          # LoRA 权重（主要文件）
 
 ├── adapter_config.json        # LoRA 配置
 
@@ -287,7 +289,7 @@ Qwen1.5-1.8B-Chat-LoRA/
 
 └── ...                                   # 其他分词器相关文件
 
-
+![lora-model](/Users/wt/Desktop/Git2/finetune-peft/readme_img/lora-model.png)
 
 如何使用训练好的模型？
 
@@ -298,6 +300,34 @@ Qwen1.5-1.8B-Chat-LoRA/
 3. 进行推理：使用加载的模型生成文本
 
 参考文件：2_finetune_qwen_infer.py 展示了如何使用训练好的模型
+
+
+
+##### 3）超参数
+
+尽可能多的利用到GPU资源
+
+```python
+per_device_train_batch_size=16,  # 每个设备上的训练批次大小
+gradient_accumulation_steps=2,  # 梯度累积步数，在进行反向传播前累积多少步
+```
+
+下图分别是取：
+
+- **GPU**：RTX 4090(**24GB**) * 1
+
+- **CPU**：**16** vCPU Intel(R) Xeon(R) Gold 6430
+
+| per_device_train_batch_size | gradient_accumulation_steps | GPU使用率 |
+| --------------------------- | --------------------------- | --------- |
+| 4                           | 8                           | 50%-70%   |
+| 1                           | 32                          | 20%-30%   |
+| 8                           | 8                           | 70%-90%   |
+| 16                          | 32                          | 90%-100%  |
+
+![GPU](/Users/wt/Desktop/Git2/finetune-peft/readme_img/GPU2.png)
+
+
 
 
 

@@ -1,5 +1,7 @@
+import torch
 from peft import PeftModel, PeftConfig
 from modelscope import AutoModelForCausalLM, AutoTokenizer
+from transformers import BitsAndBytesConfig
 
 # 1. 加载PEFT配置（含基础模型名称）
 MODEL_LoRA = './Qwen1.5-1.8B-Chat-LoRA'  # 训练好的本地lora模型保存地址
@@ -33,7 +35,7 @@ base_model = AutoModelForCausalLM.from_pretrained(
     device_map="auto",   
     trust_remote_code=True,   
     quantization_config=quantization_config,
-    torch_dtype=torch.float16
+    dtype=torch.float16
 )
 
 
@@ -41,6 +43,6 @@ base_model = AutoModelForCausalLM.from_pretrained(
 peft_model = PeftModel.from_pretrained(base_model, MODEL_LoRA)
 
 # 4. 推理（与普通模型调用方式一致）
-inputs = tokenizer("请解释什么是深度学习", return_tensors="pt").to("cuda")
+inputs = tokenizer("有没有能够滋养肝肾、清热明目的中药。", return_tensors="pt").to("cuda")
 outputs = peft_model.generate(**inputs, max_new_tokens=200)
 print(tokenizer.decode(outputs[0], skip_special_tokens=True))
