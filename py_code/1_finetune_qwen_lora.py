@@ -194,7 +194,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # 昇腾NPU场景
 #import torch_npu
-#device = torch.device("npu:0" if torch_npu.is_available() else "cpu")
+#device = torch.device("npu:0" if torch_npu.npu.is_available() else "cpu")
 
 # ============================================================================
 # 加载分词器和模型
