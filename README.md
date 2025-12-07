@@ -302,7 +302,7 @@ bitsandbytes 是一个优化库，主要用于加速和优化大规模机器学�
 
 继承LoRA的核心思想，在量化后的模型中插入低秩矩阵 A（维度 d×r）和 B（维度 r×k），仅训练这两个小矩阵的参数，原始权重全程冻结。最终模型输出为： 
 
-<img src="/Users/wt/Desktop/Git2/finetune-peft/readme_img/qlora1.png" alt="qlora1" style="zoom:70%;" />
+![qlora1](./readme_img/qlora1.png)
 
 其中 r≪min⁡(d,k)（通常 r=8∼32），参数量仅为全量微调的0.1%~1%。
 
