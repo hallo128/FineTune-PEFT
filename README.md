@@ -271,7 +271,7 @@ Transformer 模型中的关键模块：
 
 LoRA微调后的模型会生成 adapter_config.json 和 adapter_model.safetensors，仅包含低秩矩阵及缩放系数等增量参数。
 
-![目录](/Users/wt/Desktop/Git2/finetune-peft/readme_img/目录.png)
+![目录](./readme_img/目录.png)
 
 保存的文件结构：
 
@@ -289,7 +289,7 @@ Qwen1.5-1.8B-Chat-LoRA/
 
 └── ...                                   # 其他分词器相关文件
 
-![lora-model](/Users/wt/Desktop/Git2/finetune-peft/readme_img/lora-model.png)
+![lora-model](./readme_img/lora-model.png)
 
 如何使用训练好的模型？
 
@@ -327,7 +327,7 @@ gradient_accumulation_steps=2,  # 梯度累积步数，在进行反向传播前�
 | 8                           | 8                           | 70%-90%   |
 | 16                          | 32                          | 90%-100%  |
 
-![GPU](/Users/wt/Desktop/Git2/finetune-peft/readme_img/GPU2.png)
+![GPU](./readme_img/GPU2.png)
 
 当**不使用量化**进行微调的时候：
 
@@ -342,7 +342,7 @@ gradient_accumulation_steps=8,  # 梯度累积步数，在进行反向传播前�
 | 8                           | 4                           | 90%-100%                                                  | 17G          |
 | 16                          | 2                           | 运行报错：torch.OutOfMemoryError 提示的 CUDA 内存不足问题 |              |
 
-![GPU3](/Users/wt/Desktop/Git2/finetune-peft/readme_img/GPU3.png)
+![GPU3](./readme_img/GPU3.png)
 
 
 
