@@ -189,7 +189,12 @@ from transformers import BitsAndBytesConfig
 MODEL = 'Qwen/Qwen1.5-1.8B-Chat'
 
 # 确定设备
+# 优先使用CUDA，否则回退到CPU
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# 昇腾NPU场景
+#import torch_npu
+#device = torch.device("npu:0" if torch_npu.is_available() else "cpu")
 
 # ============================================================================
 # 加载分词器和模型

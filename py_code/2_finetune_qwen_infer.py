@@ -46,5 +46,9 @@ peft_model.eval()
 
 # 4. 推理（与普通模型调用方式一致）
 inputs = tokenizer("有没有能够滋养肝肾、清热明目的中药。", return_tensors="pt").to("cuda")
+# 昇腾NPU场景
+#import torch_npu
+#inputs = tokenizer("有没有能够滋养肝肾、清热明目的中药。", return_tensors="pt").to("npu:0")
+
 outputs = peft_model.generate(**inputs, max_new_tokens=200)
 print(tokenizer.decode(outputs[0], skip_special_tokens=True))

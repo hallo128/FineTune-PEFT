@@ -61,6 +61,23 @@ python 1_finetune_qwen_lora.py
 
 ```
 
+5. 兼容昇腾NPU场景
+
+（1）安装torch_npu
+
+官网：[安装torch_npu插件](https://www.hiascend.com/document/detail/zh/Pytorch/600/configandinstg/instg/insg_0006.html#ZH-CN_TOPIC_0000002137976292__section1716434319576)
+
+![torch_npu](./readme_img/torch_npu.png)
+
+安装命令：
+
+```shell
+# 下载插件包
+wget https://gitee.com/ascend/pytorch/releases/download/v6.0.0-pytorch2.4.0/torch_npu-2.4.0.post2-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+# 安装命令
+pip3 install torch_npu-2.4.0.post2-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+```
+
 
 
 #### 使用说明
