@@ -71,7 +71,7 @@ class CustomDataset(Dataset):
 - `data_path`：数据文件的路径（如 "data/cpmi.json"）
 - `tokenizer`：分词器，将文本转换为模型能理解的数字（token ID）
 
-#### 2.2 加载数据（第 15-16 行）
+#### 2.2 加载数据
 
 ```python
 self.data = json.load(open(data_path, 'r', encoding='utf-8'))
@@ -89,7 +89,7 @@ self.tokenizer = tokenizer
   }
   ```
 
-#### 2.3 获取数据长度（第 18-19 行）
+#### 2.3 获取数据长度
 
 ```python
 def __len__(self):
@@ -100,7 +100,7 @@ def __len__(self):
 - PyTorch 的 Dataset 需要知道有多少条数据
 - 返回数据的数量
 
-#### 2.4 获取单条数据（第 21-43 行）
+#### 2.4 获取单条数据
 
 这是数据集类的核心方法，每次训练时会被调用。
 
@@ -112,7 +112,8 @@ def __getitem__(self, idx):
 
 **接下来的步骤：**
 
-1. **编码上下文（输入部分）**（第 25-31 行）
+1. **编码上下文（输入部分）**
+   
    ```python
    inputs = self.tokenizer(
        formatted_example["context"],  # 输入文本
@@ -127,8 +128,9 @@ def __getitem__(self, idx):
    - `context` 是格式化后的输入，包含 instruction + input + "Answer: " 前缀
    - 模型只能处理固定长度的输入，所以统一处理成 512 个 token
    - `padding`：如果文本太短，用特殊符号（pad_token）填充
-
-2. **编码目标输出**（第 33-39 行）
+   
+2. **编码目标输出**
+   
    ```python
    labels = self.tokenizer(
        formatted_example["target"],  # 目标输出（期望模型生成的内容）
@@ -139,8 +141,9 @@ def __getitem__(self, idx):
    **解释：**
    - `target` 是期望模型生成的答案
    - 同样编码成 512 长度的 token
-
-3. **合并输入和标签**（第 41-43 行）
+   
+3. **合并输入和标签**
+   
    ```python
    inputs['labels'] = labels['input_ids']
    return {key: val.squeeze() for key, val in inputs.items()}
@@ -151,7 +154,7 @@ def __getitem__(self, idx):
    - `squeeze()` 移除多余的维度（从 [1, 512] 变成 [512]）
    - 返回包含 `input_ids`、`attention_mask`、`labels` 的字典
 
-#### 2.5 格式化数据（第 45-54 行）
+#### 2.5 格式化数据
 
 ```python
 def format_example(self, example: dict) -> dict:
@@ -164,6 +167,7 @@ def format_example(self, example: dict) -> dict:
 ```
 
 **解释：**
+
 - 将原始数据格式化成模型能理解的格式
 - 输入格式：`Instruction: ...\nInput: ...\nAnswer: `
 - 输出格式：直接是答案文本
@@ -185,9 +189,9 @@ target = "香砂六君丸可能适合..."
 
 ---
 
-### 第三部分：模型配置（第 56-87 行）
+### 第三部分：模型配置
 
-#### 3.1 指定模型和设备（第 58-62 行）
+#### 3.1 指定模型和设备
 
 ```python
 MODEL = 'Qwen/Qwen1.5-1.8B-Chat'
@@ -199,7 +203,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
   - 1.8B 表示 18 亿参数，相对较小，适合在普通 GPU 上训练
 - `device`：检查是否有 GPU，有就用 GPU（更快），没有就用 CPU（很慢）
 
-#### 3.2 加载分词器（第 65-71 行）
+#### 3.2 加载分词器
 
 ```python
 tokenizer = AutoTokenizer.from_pretrained(
@@ -222,13 +226,15 @@ tokenizer.pad_token_id = tokenizer.eos_token_id
 
 `pad_token` 在代码中有三个关键使用场景：
 
-1. **定义阶段**（第 69、71 行）：设置 pad_token 为 eos_token
+1. **定义阶段**：设置 pad_token 为 eos_token
+   
    ```python
    pad_token=AutoTokenizer.from_pretrained(...).eos_token
    tokenizer.pad_token_id = tokenizer.eos_token_id
    ```
-
-2. **数据编码阶段**（第 29、37 行）：自动使用 pad_token 填充短序列
+   
+2. **数据编码阶段**：自动使用 pad_token 填充短序列
+   
    ```python
    inputs = self.tokenizer(
        formatted_example["context"],
@@ -245,8 +251,9 @@ tokenizer.pad_token_id = tokenizer.eos_token_id
    填充后（512 个 token）：[token1, token2, ..., token50, pad, pad, pad, ..., pad]
                                                               ↑ 462 个 pad_token
    ```
-
-3. **损失计算阶段**（第 150 行）：忽略 pad_token 位置的损失
+   
+3. **损失计算阶段**：忽略 pad_token 位置的损失
+   
    ```python
    loss_fct = torch.nn.CrossEntropyLoss(ignore_index=tokenizer.pad_token_id)
    ```
@@ -257,7 +264,7 @@ tokenizer.pad_token_id = tokenizer.eos_token_id
    - 如果不忽略，模型会被强制学习预测 pad_token，这是错误的
    - 只让模型学习真实内容部分的预测
 
-#### 3.3 加载模型（第 74-80 行）
+#### 3.3 加载模型
 
 ```python
 model = AutoModelForCausalLM.from_pretrained(
@@ -275,7 +282,7 @@ model = AutoModelForCausalLM.from_pretrained(
 - `device_map="auto"`：自动将模型分配到可用的 GPU
 - `low_cpu_mem_usage=True`：减少 CPU 内存占用
 
-#### 3.4 显存优化配置（第 83-87 行）
+#### 3.4 显存优化配置
 
 ```python
 if device.type == "cuda":
@@ -294,7 +301,7 @@ if device.type == "cuda":
 
 ---
 
-### 第四部分：LoRA 配置（第 89-102 行）
+### 第四部分：LoRA 配置
 
 这是代码的第二个核心部分，配置如何高效微调模型。
 
@@ -343,7 +350,7 @@ model = get_peft_model(model, peft_config)
 
 ---
 
-### 第五部分：数据集准备（第 104-111 行）
+### 第五部分：数据集准备
 
 ```python
 data_path = "data/cpmi.json"
@@ -361,7 +368,7 @@ print(f"Train dataset size: {len(train_dataset)}")
 
 ---
 
-### 第六部分：训练参数配置（第 114-136 行）
+### 第六部分：训练参数配置
 
 这是训练过程的"配置说明书"，告诉训练器如何训练。
 
@@ -406,7 +413,7 @@ training_args = TrainingArguments(
 
 ---
 
-### 第七部分：自定义训练器（第 139-156 行）
+### 第七部分：自定义训练器
 
 这里需要处理一个关键问题：**因果语言模型的损失计算**。
 
@@ -454,7 +461,7 @@ class CustomTrainer(Trainer):
 
 ---
 
-### 第八部分：开始训练（第 159-166 行）
+### 第八部分：开始训练
 
 ```python
 trainer = CustomTrainer(
@@ -479,7 +486,7 @@ trainer.train()
 
 ---
 
-### 第九部分：保存模型（第 169-177 行）
+### 第九部分：保存模型
 
 ```python
 save_directory = './Qwen1.5-1.8B-Chat-LoRA'
@@ -593,5 +600,5 @@ print(f"Training completed! Model saved to: {save_directory}")
 3. 尝试修改参数，观察效果变化
 4. 逐步深入理解底层原理
 
-祝你学习顺利！🚀
+
 

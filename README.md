@@ -6,6 +6,7 @@
 #### 软件架构
 仓库代码说明
 - data：微调数据（中医数据集 json文件）
+    - 中医数据集 CPMI-ChatGLM：https://github.com/liucann/CPMI-ChatGLM/tree/main
 
 - py_code：.py文件
     便于整体执行，查看整体效果
@@ -58,7 +59,8 @@ python 0_qwen_infer.py
 python 1_finetune_qwen_lora.py
 # 训练好的数据会保存到这个目录下：Qwen1.5-1.8B-Chat-LoRA
 
-
+# 3.运行微调好的模型
+python 2_finetune_qwen_infer.py
 ```
 
 5. 兼容昇腾NPU场景
