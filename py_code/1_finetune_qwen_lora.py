@@ -520,7 +520,7 @@ training_args = TrainingArguments(
 
     eval_strategy="no",  # 评估策略，这里设置为不评估      transformers版本
     save_strategy="epoch",  # 保存策略，每个 epoch 保存一次模型
-    save_total_limit=5,  # 最多保留5个检查点
+    save_total_limit=3,  # 最多保留3个检查点
 
     learning_rate=5e-5,  # 学习率
     fp16=True,  # 启用 16 位浮点数训练，提高训练速度并减少显存使用
